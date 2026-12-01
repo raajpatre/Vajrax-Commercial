@@ -36,6 +36,10 @@ export async function POST(request: Request, { params }: { params: { id: string 
       return NextResponse.json({ error: 'Forbidden. This order does not belong to you.' }, { status: 403 });
     }
 
+    if (order.status !== 'AWAITING_PAYMENT') {
+      return NextResponse.json({ error: 'This order is not ready for payment.' }, { status: 409 });
+    }
+
     // If it already has a payment_order_id, just return it
     if (order.payment_order_id) {
       return NextResponse.json({

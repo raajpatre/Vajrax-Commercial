@@ -93,9 +93,7 @@ export async function GET(request: Request) {
           signedUrl = urlData?.signedUrl || null;
         }
 
-        const effectiveStatus = (order.delivery_type === 'DELIVERED' || order.status === 'DELIVERED')
-          ? 'DELIVERED'
-          : order.status;
+        const effectiveStatus = order.status;
 
         // Resolve customer_name: prefer DB column (if it exists) → Auth metadata → contact_whatsapp → generic fallback
         const authName = order.user_id ? userNameMap[order.user_id] : null;

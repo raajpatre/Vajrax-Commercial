@@ -2,6 +2,7 @@
 
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 function LoginForm() {
@@ -181,13 +182,23 @@ function LoginForm() {
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 bg-black selection:bg-zinc-800">
-      <div className="max-w-md w-full bg-[#080808] border border-zinc-800/80 rounded-2xl p-8 space-y-6 shadow-2xl">
+      <div className="relative max-w-md w-full bg-[#080808] border border-zinc-800/80 rounded-2xl p-8 space-y-6 shadow-2xl">
         
         {/* Subtitle */}
-        <div className="text-center">
-          <p className="text-zinc-400 text-sm font-sans">
+        <div className="flex items-start justify-between gap-4">
+          <p className="flex-1 pt-1 text-center text-zinc-400 text-sm font-sans">
             Sign in or create account to start printing.
           </p>
+          <Link
+            href="/"
+            aria-label="Close sign in and return home"
+            title="Close"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition-colors hover:border-emerald-700 hover:bg-emerald-950/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
+            </svg>
+          </Link>
         </div>
 
         {/* Campus Rate Discount Box */}

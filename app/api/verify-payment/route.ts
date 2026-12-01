@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
     // 2. Only update if it's currently AWAITING_PAYMENT (prevent duplicate updates from webhook)
     if (orderData.status === 'AWAITING_PAYMENT') {
-      await adminSupabase
+      const { error: updateError } = await adminSupabase
         .from('orders')
         .update({
           status: 'QUEUED',
@@ -53,6 +53,11 @@ export async function POST(request: Request) {
           payment_status: 'SUCCESS'
         })
         .eq('id', orderData.id);
+
+      if (updateError) {
+        console.error('Failed to update order after payment verification:', updateError.code);
+        return NextResponse.json({ error: 'Payment verified but order could not be updated' }, { status: 500 });
+      }
         
       console.log(`Verify Payment: Order ${orderData.id} marked as QUEUED after successful payment verification.`);
     }

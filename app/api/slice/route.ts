@@ -70,10 +70,9 @@ export async function POST(request: Request) {
     const requiresAdminReview =
       fileSizeMb > 50 || max_x > 256 || max_y > 256 || max_z > 256;
 
-    // TODO: Revert to AWAITING_PAYMENT once payment gateway is integrated.
     const initialStatus = requiresAdminReview
       ? 'PENDING_ADMIN_APPROVAL'
-      : 'QUEUED';
+      : 'AWAITING_PAYMENT';
 
     // Dynamic Dual Pricing Calculation & Transparent Breakdown
     const livePricingSettings = await getLivePricingSettings();

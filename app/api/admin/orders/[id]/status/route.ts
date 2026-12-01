@@ -58,20 +58,13 @@ export async function PATCH(
     }
 
     // 4. Build update payload
-    // IMPORTANT: The DB uses an enum (order_status_enum) that may NOT include 'DELIVERED'.
-    // Strategy: when status === 'DELIVERED', we store status = 'COMPLETED' and mark
-    // delivery_type = 'DELIVERED' as a permanent flag. All APIs then surface this as DELIVERED.
-    const isDeliveredTransition = status === 'DELIVERED';
-    const dbStatus = isDeliveredTransition ? 'COMPLETED' : status;
-
     const updatePayload: Record<string, any> = {
-      status: dbStatus,
+      status,
       stl_file_path: stlFilePath,
     };
 
-    // Mark delivery_type = 'DELIVERED' as a persistent flag
-    if (isDeliveredTransition) {
-      updatePayload.delivery_type = 'DELIVERED';
+    if (status === 'COMPLETED' || status === 'DELIVERED') {
+      updatePayload.completed_at = existingOrder.completed_at || new Date().toISOString();
     }
 
     if (assigned_printer_id !== undefined) {
@@ -105,15 +98,10 @@ export async function PATCH(
       }
     }
 
-    // Return the order with the effective status (DELIVERED for the frontend)
-    const responseOrder = updatedOrder
-      ? { ...updatedOrder, status: isDeliveredTransition ? 'DELIVERED' : updatedOrder.status }
-      : null;
-
     return NextResponse.json({
       success: true,
-      message: `Order ${isDeliveredTransition ? 'marked as DELIVERED' : `status updated to ${status}`}.`,
-      order: responseOrder,
+      message: `Order status updated to ${status}.`,
+      order: updatedOrder,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error during status update';

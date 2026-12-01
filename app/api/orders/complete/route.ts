@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     // 1. Fetch order details
     const { data: order, error: fetchError } = await adminSupabase
       .from('orders')
-      .select('id, stl_file_path, status, user_id')
+      .select('id, stl_file_path, status, user_id, completed_at')
       .eq('id', orderId)
       .single();
 
@@ -55,6 +55,7 @@ export async function POST(request: Request) {
       .update({
         stl_file_path: '[DELETED_FOR_PRIVACY]',
         status: 'COMPLETED',
+        completed_at: order.completed_at || new Date().toISOString(),
       })
       .eq('id', orderId)
       .select()

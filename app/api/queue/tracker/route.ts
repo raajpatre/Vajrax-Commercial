@@ -83,7 +83,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Forbidden. This order does not belong to you.' }, { status: 403 });
       }
 
-      const effectiveStatus = (targetOrder.delivery_type === 'DELIVERED' || targetOrder.status === 'DELIVERED') ? 'DELIVERED' : targetOrder.status;
+      const effectiveStatus = targetOrder.status;
 
       // If order is not in active printing queue
       if (['PENDING_ADMIN_APPROVAL', 'AWAITING_PAYMENT', 'COMPLETED', 'DELIVERED', 'CANCELLED'].includes(effectiveStatus)) {

@@ -1,0 +1,11 @@
+ALTER TYPE public.order_status_enum ADD VALUE IF NOT EXISTS 'DELIVERED';
+
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS customer_name TEXT,
+  ADD COLUMN IF NOT EXISTS model_weight NUMERIC,
+  ADD COLUMN IF NOT EXISTS support_weight NUMERIC,
+  ADD COLUMN IF NOT EXISTS payment_order_id TEXT,
+  ADD COLUMN IF NOT EXISTS payment_id TEXT,
+  ADD COLUMN IF NOT EXISTS payment_signature TEXT,
+  ADD COLUMN IF NOT EXISTS payment_status TEXT,
+  ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;

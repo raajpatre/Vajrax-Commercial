@@ -43,14 +43,13 @@ export async function PATCH(
     const updatedShippingCost = calculateShippingCost(existingOrder.delivery_type, updatedWeight);
     const updatedTotalPrice = Math.round((updatedPrintCost + updatedShippingCost) * 100) / 100;
 
-    // 3. Update order in database to QUEUED (payment bypassed for testing)
-    // TODO: Revert to AWAITING_PAYMENT once payment gateway is integrated.
+    // Approved orders can now proceed to payment.
     const updatePayload = {
       calculated_weight_grams: updatedWeight,
       print_cost: updatedPrintCost,
       shipping_cost: updatedShippingCost,
       total_price: updatedTotalPrice,
-      status: 'QUEUED',
+      status: 'AWAITING_PAYMENT',
     };
 
     const { data: updatedOrder, error: updateError } = await adminSupabase
@@ -66,7 +65,7 @@ export async function PATCH(
 
     return NextResponse.json({
       success: true,
-      message: `Order ${orderId} approved by Admin and queued for printing. Notification flag triggered.`,
+      message: `Order ${orderId} approved and is awaiting payment. Notification flag triggered.`,
       notification_triggered: {
         event: 'ORDER_APPROVED_BY_ADMIN',
         recipient_whatsapp: existingOrder.contact_whatsapp,

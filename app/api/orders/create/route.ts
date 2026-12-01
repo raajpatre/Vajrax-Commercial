@@ -182,7 +182,9 @@ export async function POST(request: Request) {
     }
 
     // 5. Determine Initial Order Status
-    const initialStatus: OrderStatus = 'AWAITING_PAYMENT';
+    const initialStatus: OrderStatus = requiresAdminReview
+      ? 'PENDING_ADMIN_APPROVAL'
+      : 'AWAITING_PAYMENT';
 
     // 6. Save order record in database
     const newOrderRecord: Record<string, any> = {
@@ -200,6 +202,7 @@ export async function POST(request: Request) {
       infill_preset: infillPreset,
       color: color,
       customer_type: userPricing.customerType,
+      customer_name: customerName || null,
       print_cost: printCost,
       shipping_cost: shippingCost,
       total_price: totalPrice,
@@ -227,7 +230,11 @@ export async function POST(request: Request) {
     // 7. Create Razorpay Order
     let razorpayOrderId = null;
     try {
-      if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+      if (
+        initialStatus === 'AWAITING_PAYMENT' &&
+        process.env.RAZORPAY_KEY_ID &&
+        process.env.RAZORPAY_KEY_SECRET
+      ) {
         const razorpay = new Razorpay({
           key_id: process.env.RAZORPAY_KEY_ID,
           key_secret: process.env.RAZORPAY_KEY_SECRET,
@@ -247,10 +254,18 @@ export async function POST(request: Request) {
           razorpayOrderId = rzpOrder.id;
 
           // Update order with the Razorpay order ID
-          await adminSupabase
+          const { error: paymentLinkError } = await adminSupabase
             .from('orders')
             .update({ payment_order_id: razorpayOrderId })
             .eq('id', orderId);
+
+          if (paymentLinkError) {
+            console.error('Failed to save Razorpay order ID:', paymentLinkError.code);
+            return NextResponse.json(
+              { error: 'Payment order was created but could not be linked to the order. Please contact support.' },
+              { status: 500 }
+            );
+          }
         }
       } else {
         console.warn("RAZORPAY KEYS NOT CONFIGURED IN ENV.");

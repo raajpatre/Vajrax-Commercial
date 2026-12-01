@@ -53,7 +53,7 @@ export async function POST(request: Request) {
         // Technically, we should check requires_admin_review but for now we'll push it to QUEUED
         // We'll just push everything to QUEUED since we bypassed manual review for most prints.
         
-        await adminSupabase
+        const { error: updateError } = await adminSupabase
           .from('orders')
           .update({
             status: 'QUEUED',
@@ -62,6 +62,11 @@ export async function POST(request: Request) {
             payment_status: 'SUCCESS'
           })
           .eq('id', orderData.id);
+
+        if (updateError) {
+          console.error('Failed to update order after Razorpay webhook:', updateError.code);
+          return NextResponse.json({ error: 'Payment received but order could not be updated' }, { status: 500 });
+        }
           
         console.log(`Webhook: Order ${orderData.id} marked as QUEUED after successful payment.`);
       }

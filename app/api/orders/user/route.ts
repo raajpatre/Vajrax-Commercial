@@ -30,15 +30,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
     }
 
-    // Map delivery_type='DELIVERED' → status='DELIVERED'
-    const enrichedOrders = (orders || []).map((order) => ({
-      ...order,
-      status: order.delivery_type === 'DELIVERED' ? 'DELIVERED' : order.status,
-    }));
-
     return NextResponse.json({
       success: true,
-      orders: enrichedOrders,
+      orders: orders || [],
     });
   } catch {
     return NextResponse.json({ error: 'Failed to fetch user orders' }, { status: 500 });
